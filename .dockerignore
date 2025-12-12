@@ -1,0 +1,6 @@
+.git
+output
+temp
+.env
+video-processor.exe
+*.log

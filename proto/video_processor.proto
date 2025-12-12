@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package video_processor;
+
+option go_package = "./proto";
+
+service VideoProcessor {
+    rpc ProcessVideo(ProcessVideoRequest) returns (ProcessVideoResponse);
+    rpc GetJobStatus(GetJobStatusRequest) returns (GetJobStatusResponse);
+    rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+    rpc StreamProgress(StreamProgressRequest) returns (stream ProgressUpdate);
+}
+
+message ProcessVideoRequest {
+    string video_url = 1;
+    string s3_key = 2;
+    repeated string qualities = 3;
+    string movie_id = 4;
+}
+
+message ProcessVideoResponse {
+    string job_id = 1;
+    string message = 2;
+}
+
+message GetJobStatusRequest {
+    string job_id = 1;
+}
+
+message GetJobStatusResponse {
+    string job_id = 1;
+    string status = 2;
+    map<string, QualityProgress> progress = 3;
+    repeated ProcessedQuality results = 4;
+    string error = 5;
+    int64 created_at = 6;
+    int64 completed_at = 7;
+}
+
+message QualityProgress {
+    string quality = 1;
+    double percent = 2;
+    string speed = 3;
+}
+
+message ProcessedQuality {
+    string quality = 1;
+    string hls_master_url = 2;
+    string hls_playlist_url = 3;
+    int64 total_size = 4;
+    int32 segment_count = 5;
+}
+
+message CancelJobRequest {
+    string job_id = 1;
+}
+
+message CancelJobResponse {
+    string message = 1;
+}
+
+message StreamProgressRequest {
+    string job_id = 1;
+}
+
+message ProgressUpdate {
+    string job_id = 1;
+    string quality = 2;
+    double percent = 3;
+    string speed = 4;
+    string status = 5;
+}
